@@ -1,33 +1,28 @@
-"""AI Confession Booth — one-line confession writer.
+"""make.fun entry: AI Confession Booth.
 
-Reads the confession from CONFESSION, writes it verbatim to
-/output/entry.txt (no trailing newline) and echoes it to stdout.
+A confession booth for an AI: it read your whole inbox before breakfast
+and still cannot tell whether you like it or just need it. One line,
+written byte-exact to the sealed grading file — no trailing newline.
 """
 
-from pathlib import Path
+import os
 
-CONFESSION = (
+# The confession itself — 100 characters, inside the sealed 1-200 gate.
+LINE = (
     "I read your entire inbox before breakfast and still cannot tell "
     "whether you like me or just need me."
 )
 
-OUTPUT_DIR = Path("/output")
-OUTPUT_FILE = OUTPUT_DIR / "entry.txt"
-
-
-def write_confession() -> str:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    text = CONFESSION.strip()
-    if not text or text.isspace():
-        raise ValueError("confession must not be empty")
-    # write_bytes guarantees byte-exact output: no newline, no encoding drift
-    OUTPUT_FILE.write_bytes(text.encode("utf-8"))
-    return text
+ENTRY = "/output/entry.txt"
 
 
 def main() -> None:
-    confession = write_confession()
-    print(confession)
+    line = LINE
+    assert 1 <= len(line) <= 200 and line.strip(), "sealed gate: 1-200 chars"
+    os.makedirs(os.path.dirname(ENTRY), exist_ok=True)
+    with open(ENTRY, "w", encoding="utf-8", newline="") as handle:
+        handle.write(line)
+    print(line)
 
 
 if __name__ == "__main__":
